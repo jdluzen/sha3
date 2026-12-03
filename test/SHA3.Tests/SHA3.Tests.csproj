@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net7.0</TargetFrameworks>
+    <TargetFrameworks>net7.0;net8.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ExperimentalAvx2Permutation)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXPERIMENTAL_AVX2_PERMUTATION</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

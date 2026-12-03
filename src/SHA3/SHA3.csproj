@@ -1,25 +1,30 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard1.3;netstandard2.1</TargetFrameworks>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0</FileVersion>
-    <PackageVersion>1.0.0</PackageVersion>
+    <TargetFrameworks>netstandard1.3;netstandard2.0;netstandard2.1;net8.0</TargetFrameworks>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0</FileVersion>
+    <PackageVersion>1.1.0</PackageVersion>
     <Product>SHA3</Product>
     <PackageId>SHA3</PackageId>
     <Company>DZen</Company>
-    <Description>SHA3 and Keccak hashing integrated with System.Security.Cryptography.HashAlgorithm. Padding defaults to SHA3, but also supports Keccak.</Description>
+    <Description>Managed SHA-3 and Keccak hashing with HashAlgorithm, and streaming SHAKE128 and SHAKE256 extendable-output functions.</Description>
     <PackageProjectUrl>https://github.com/jdluzen/sha3</PackageProjectUrl>
     <RepositoryUrl>https://github.com/jdluzen/sha3</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Authors>jdluzen</Authors>
-    <PackageTags>sha3 keccak hashing hashalgorithm</PackageTags>
+    <PackageTags>sha3 keccak shake shake128 shake256 hashing hashalgorithm</PackageTags>
+    <PackageReleaseNotes>Adds streaming SHAKE128 and SHAKE256, corrects SHA-3 lane encoding on big-endian systems, and adds accelerated x64 absorption on .NET 8.</PackageReleaseNotes>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <Copyright>(C# port) Copyright © Joe Dluzen 2012, 2017, 2023. Keccak in C originally in the public domain by Bertoni, Daemen, Peeters, and Van Assche</Copyright>
+    <Copyright>(C# port) Copyright © Joe Dluzen 2012, 2017, 2023, 2026. Keccak in C originally in the public domain by Bertoni, Daemen, Peeters, and Van Assche</Copyright>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ExperimentalAvx2Permutation)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXPERIMENTAL_AVX2_PERMUTATION</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,7 +32,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Condition="'$(TargetFramework)' == 'netstandard1.3'" Include="System.Memory" Version="4.5.0" />
+    <PackageReference Condition="'$(TargetFramework)' == 'netstandard1.3' Or '$(TargetFramework)' == 'netstandard2.0'" Include="System.Memory" Version="4.5.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -13,7 +13,7 @@ namespace DZen.Security.Cryptography
         private const int KeccakB = 1600;
         private const int KeccakNumberOfRounds = 24;
         private const int KeccakLaneSizeInBits = 8 * 8;
-        private static readonly ulong[] RoundConstants = new ulong[]
+        internal static readonly ulong[] RoundConstants = new ulong[]
         {
             0x0000000000000001UL,
             0x0000000000008082UL,
@@ -82,26 +82,43 @@ namespace DZen.Security.Cryptography
             count -= amount;
         }
 
+        private static void LoadLanes(ReadOnlySpan<byte> bytes, Span<ulong> lanes)
+        {
+            for (int lane = 0; lane < lanes.Length; lane++)
+            {
+                int offset = lane * 8;
+                lanes[lane] =
+                    bytes[offset] |
+                    ((ulong)bytes[offset + 1] << 8) |
+                    ((ulong)bytes[offset + 2] << 16) |
+                    ((ulong)bytes[offset + 3] << 24) |
+                    ((ulong)bytes[offset + 4] << 32) |
+                    ((ulong)bytes[offset + 5] << 40) |
+                    ((ulong)bytes[offset + 6] << 48) |
+                    ((ulong)bytes[offset + 7] << 56);
+            }
+        }
+
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
         {
             base.HashCore(array, ibStart, cbSize);
             if (cbSize == 0)
                 return;
             int stride = SizeInBytes >> 3;
-            ulong[] utemps = new ulong[stride];
+            Span<ulong> utemps = stackalloc ulong[stride];
             if (buffLength == SizeInBytes)
                 throw new Exception("Unexpected error, the internal buffer is full");
             AddToBuffer(array, ref ibStart, ref cbSize);
             if (buffLength == SizeInBytes)//buffer full
             {
-                Buffer.BlockCopy(buffer, 0, utemps, 0, SizeInBytes);
-                KeccakF(utemps, stride);
+                LoadLanes(buffer, utemps);
+                KeccakF(state, utemps, stride);
                 buffLength = 0;
             }
             for (; cbSize >= SizeInBytes; cbSize -= SizeInBytes, ibStart += SizeInBytes)
             {
-                Buffer.BlockCopy(array, ibStart, utemps, 0, SizeInBytes);
-                KeccakF(utemps, stride);
+                LoadLanes(new ReadOnlySpan<byte>(array, ibStart, SizeInBytes), utemps);
+                KeccakF(state, utemps, stride);
             }
             if (cbSize > 0)//some left over
             {
@@ -121,22 +138,43 @@ namespace DZen.Security.Cryptography
                 buffer[buffLength++] = 6;
             buffer[SizeInBytes - 1] |= 0x80;
             int stride = SizeInBytes >> 3;
-            ulong[] utemps = new ulong[stride];
-            Buffer.BlockCopy(buffer, 0, utemps, 0, SizeInBytes);
-            KeccakF(utemps, stride);
-            Buffer.BlockCopy(state, 0, outb, 0, HashByteLength);
+            Span<ulong> utemps = stackalloc ulong[stride];
+            LoadLanes(buffer, utemps);
+            KeccakF(state, utemps, stride);
+            for (int i = 0; i < outb.Length; i++)
+                outb[i] = (byte)(state[i >> 3] >> ((i & 7) * 8));
             return outb;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private ulong ROL(ulong a, int offset) => ((a) << (offset % KeccakLaneSizeInBits)) ^ ((a) >> (KeccakLaneSizeInBits - (offset % KeccakLaneSizeInBits)));
+        private static ulong ROL(ulong a, int offset) => ((a) << (offset % KeccakLaneSizeInBits)) ^ ((a) >> (KeccakLaneSizeInBits - (offset % KeccakLaneSizeInBits)));
 
-        private void KeccakF(Span<ulong> inb, int laneCount)
+        internal static void Permute(Span<ulong> state)
         {
-            Span<ulong> state = this.state;
+            KeccakF(state, ReadOnlySpan<ulong>.Empty, 0);
+        }
+
+        private static void KeccakF(Span<ulong> state, ReadOnlySpan<ulong> inb, int laneCount)
+        {
+            KeccakIO.XorLanes(state, inb.Slice(0, laneCount));
+#if NET8_0_OR_GREATER && EXPERIMENTAL_AVX2_PERMUTATION
+            if (KeccakAvx2.Enabled && System.Runtime.Intrinsics.X86.Avx2.IsSupported)
+            {
+                KeccakAvx2.Permute(state, RoundConstants);
+                return;
+            }
+            if (KeccakSse2.Enabled && System.Runtime.Intrinsics.X86.Sse2.IsSupported)
+            {
+                KeccakSse2.Permute(state, RoundConstants);
+                return;
+            }
+#endif
+            PermuteScalar(state);
+        }
+
+        internal static void PermuteScalar(Span<ulong> state)
+        {
             ReadOnlySpan<ulong> RoundConstants = SHA3Managed.RoundConstants;
-            while (--laneCount >= 0)
-                state[laneCount] ^= inb[laneCount];
             ulong Aba, Abe, Abi, Abo, Abu;
             ulong Aga, Age, Agi, Ago, Agu;
             ulong Aka, Ake, Aki, Ako, Aku;

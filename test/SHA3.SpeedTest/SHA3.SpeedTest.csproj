@@ -6,7 +6,11 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ExperimentalAvx2Permutation)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXPERIMENTAL_AVX2_PERMUTATION</DefineConstants>
   </PropertyGroup>
 
 </Project>

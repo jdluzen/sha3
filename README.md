@@ -252,6 +252,17 @@ on .NET 7 and .NET 8; the .NET 8 tests also compare SHAKE results against the
 platform `System.Security.Cryptography.Shake128` and `Shake256`
 implementations.
 
+Release library builds enable the SDK's `ContinuousIntegrationBuild` setting
+to normalize source paths in deterministic assemblies and portable PDBs.
+SourceLink maps those paths to the repository revision; build from a clean Git
+checkout so the linked source matches. For reproducible results, use the same
+SDK, dependencies, configuration, and inputs. The SDK is not pinned in this
+repository. Debug builds retain local source paths unless
+`ContinuousIntegrationBuild=true` is supplied explicitly.
+
+This setting does not guarantee byte-identical NuGet packages: package ZIP
+metadata can differ between builds even when their assemblies and PDBs match.
+
 ---
 
 ## References

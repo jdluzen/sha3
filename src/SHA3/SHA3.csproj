@@ -23,6 +23,10 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(ContinuousIntegrationBuild)' == ''">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(ExperimentalAvx2Permutation)' == 'true'">
     <DefineConstants>$(DefineConstants);EXPERIMENTAL_AVX2_PERMUTATION</DefineConstants>
   </PropertyGroup>

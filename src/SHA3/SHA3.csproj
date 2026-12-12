@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <TargetFrameworks>netstandard1.3;netstandard2.0;netstandard2.1;net8.0</TargetFrameworks>
-    <Version>1.1.0</Version>
-    <FileVersion>1.1.0</FileVersion>
-    <PackageVersion>1.1.0</PackageVersion>
+    <Version>1.1.1</Version>
+    <FileVersion>1.1.1</FileVersion>
+    <PackageVersion>1.1.1</PackageVersion>
     <Product>SHA3</Product>
     <PackageId>SHA3</PackageId>
     <Company>DZen</Company>
@@ -14,7 +14,7 @@
     <RepositoryType>git</RepositoryType>
     <Authors>jdluzen</Authors>
     <PackageTags>sha3 keccak shake shake128 shake256 hashing hashalgorithm</PackageTags>
-    <PackageReleaseNotes>Adds streaming SHAKE128 and SHAKE256, corrects SHA-3 lane encoding on big-endian systems, and adds accelerated x64 absorption on .NET 8.</PackageReleaseNotes>
+    <PackageReleaseNotes>Fixes TryComputeHash for SHA-3 digest sizes and undersized destinations in the .NET Standard 2.0, .NET Standard 2.1, and .NET 8 assets.</PackageReleaseNotes>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

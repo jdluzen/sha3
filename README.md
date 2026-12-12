@@ -175,6 +175,10 @@ SHA-3 and Keccak use the same digest sizes but different padding. SHA-3 padding
 is used by default; set `UseKeccakPadding = true` when a caller specifically
 requires the legacy Keccak variant.
 
+When the .NET Standard 1.3 asset is used directly on .NET 10,
+`TryComputeHash` throws instead of returning a digest. Use `ComputeHash` or
+reference a newer compatible asset.
+
 ---
 
 ## Usage

@@ -48,6 +48,10 @@ namespace DZen.Security.Cryptography
             if (hashBitLength != 224 && hashBitLength != 256 && hashBitLength != 384 && hashBitLength != 512)
                 throw new ArgumentException("hashBitLength must be 224, 256, 384, or 512", nameof(hashBitLength));
             hashSize = hashBitLength;
+#if !NETSTANDARD1_3
+            // The .NET Standard 1.3 reference API does not expose this field.
+            HashSizeValue = hashBitLength;
+#endif
             switch (hashBitLength)
             {
                 case 224:
